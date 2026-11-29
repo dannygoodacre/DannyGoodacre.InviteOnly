@@ -1,11 +1,14 @@
 namespace DannyGoodacre.InviteOnly;
 
 /// <summary>
-/// The package's own options, bound from the <c>Identity</c> configuration section. Everything else is configured
+/// The package's own options, bound from the <c>InviteOnly</c> configuration section. Everything else is configured
 /// through ASP.NET Core Identity's own options.
 /// </summary>
 public sealed class InviteOnlyOptions
 {
+    /// <summary>
+    /// The configuration section these options are bound from.
+    /// </summary>
     public const string SectionName = "InviteOnly";
 
     /// <summary>
@@ -21,9 +24,18 @@ public sealed class InviteOnlyOptions
     public int SecurityStampValidationIntervalMinutes { get; set; } = 1;
 }
 
+/// <summary>
+/// The first admin, created at startup by <see cref="ServiceProviderExtensions.InitializeInviteOnlyAsync"/>.
+/// </summary>
 public sealed class InitialAdminOptions
 {
+    /// <summary>
+    /// The admin's username. Nothing is created when it is empty.
+    /// </summary>
     public string Username { get; set; } = "";
 
+    /// <summary>
+    /// The admin's password, which must satisfy Identity's password rules.
+    /// </summary>
     public string Password { get; set; } = "";
 }

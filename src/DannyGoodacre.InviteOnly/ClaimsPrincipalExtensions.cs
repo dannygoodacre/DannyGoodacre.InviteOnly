@@ -2,6 +2,9 @@ using System.Security.Claims;
 
 namespace DannyGoodacre.InviteOnly;
 
+/// <summary>
+/// Reads the signed-in user from a <see cref="ClaimsPrincipal"/>.
+/// </summary>
 public static class ClaimsPrincipalExtensions
 {
     extension(ClaimsPrincipal principal)

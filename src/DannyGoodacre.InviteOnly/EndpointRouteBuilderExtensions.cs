@@ -4,6 +4,10 @@ using Microsoft.AspNetCore.Routing;
 
 namespace DannyGoodacre.InviteOnly;
 
+/// <summary>
+/// Maps the package's endpoints. Each method adds its routes under the group it is called on, so the caller chooses
+/// the prefix and any conventions.
+/// </summary>
 public static class EndpointRouteBuilderExtensions
 {
     extension(IEndpointRouteBuilder endpoints)

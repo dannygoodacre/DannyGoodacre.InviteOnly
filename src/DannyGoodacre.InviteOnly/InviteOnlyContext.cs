@@ -12,8 +12,12 @@ namespace DannyGoodacre.InviteOnly;
 public abstract class InviteOnlyContext(DbContextOptions options)
     : IdentityDbContext<User, Role, Guid>(options), IDataProtectionKeyContext
 {
+    /// <summary>
+    /// The Data Protection keys, so they survive restarts and are shared between instances.
+    /// </summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
+    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
