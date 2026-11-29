@@ -102,7 +102,7 @@ Everything else is Identity's default: no email required, lockout for five minut
 
 ## Endpoints
 
-All endpoints return `ProblemDetails`, or a validation problem keyed by Identity's error code, on failure. Status codes: 401 not signed in or bad credentials (a wrong password and an unknown username look identical), 403 not an admin, a wrong invite code, or a disabled account (at sign-in, only after a correct password), 404 unknown user, 409 conflicts (a taken username, [admin protection](#admin-protection), related data, two admins editing the same user at once), 429 locked out (at sign-in, only after a correct password).
+All endpoints return `ProblemDetails`, or a validation problem on failure, keyed by Identity's error code, or by the JSON field name (`username`) for a missing required field. Status codes: 401 not signed in or bad credentials (a wrong password and an unknown username look identical), 403 not an admin, a wrong invite code, or a disabled account (at sign-in, only after a correct password), 404 unknown user, 409 conflicts (a taken username, [admin protection](#admin-protection), related data, two admins editing the same user at once), 429 locked out (at sign-in, only after a correct password).
 
 **Sessions** (`MapIdentitySessionEndpoints`)
 

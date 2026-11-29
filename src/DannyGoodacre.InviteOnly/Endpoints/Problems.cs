@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 
@@ -32,7 +33,7 @@ internal static class Problems
     {
         var errors = fields
             .Where(field => string.IsNullOrWhiteSpace(field.Value))
-            .ToDictionary(field => field.Name, field => new[] { $"{field.Name} is required." });
+            .ToDictionary(field => JsonNamingPolicy.CamelCase.ConvertName(field.Name), field => new[] { $"{field.Name} is required." });
 
         return errors.Count == 0 ? null : Results.ValidationProblem(errors);
     }

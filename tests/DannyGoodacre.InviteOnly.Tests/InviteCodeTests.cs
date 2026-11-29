@@ -15,7 +15,7 @@ public sealed class InviteCodeTests
 
         var missing = await client.Post("users", new { username = "alice", password = TestApp.Password });
         AssertStatus(HttpStatusCode.BadRequest, missing);
-        Assert.Contains("InviteCode", (await missing.ReadValidationProblemAsync()).Errors.Keys);
+        Assert.Contains("inviteCode", (await missing.ReadValidationProblemAsync()).Errors.Keys);
 
         AssertStatus(HttpStatusCode.Forbidden, await client.Post("users", new { username = "alice", password = TestApp.Password, inviteCode = Guid.NewGuid() }));
         AssertStatus(HttpStatusCode.Forbidden, await client.Post("users", new { username = "alice", password = TestApp.Password, inviteCode = "not-a-guid" }));
