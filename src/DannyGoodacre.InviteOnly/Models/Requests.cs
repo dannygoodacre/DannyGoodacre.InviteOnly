@@ -1,9 +1,9 @@
 namespace DannyGoodacre.InviteOnly.Models;
 
-public sealed record SignInRequest(string Username, string Password, bool RememberMe = false);
+internal sealed record SignInRequest(string Username, string Password, bool RememberMe = false);
 
-public sealed record PasswordResetRequest(string Username, string Token, string NewPassword);
+internal sealed record PasswordResetRequest(string Username, string Token, string NewPassword);
 
-public sealed record RegistrationRequest(string Username, string Password, string InviteCode);
+internal sealed record RegistrationRequest(string Username, string Password, string InviteCode);
 
-public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+internal sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);

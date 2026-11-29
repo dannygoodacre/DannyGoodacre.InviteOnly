@@ -101,8 +101,8 @@ public sealed class TestApp : IAsyncDisposable
         if (map is null)
         {
             app.MapIdentityEndpoints();
-            app.MapGet("signed-in", () => Results.NoContent()).RequireAuthorization();
-            app.MapGet("admin-only", () => Results.NoContent()).RequireAuthorization(IdentityDefaults.AdminPolicy);
+            app.MapGet("signed-in", Results.NoContent).RequireAuthorization();
+            app.MapGet("admin-only", Results.NoContent).RequireAuthorization(IdentityDefaults.AdminPolicy);
         }
         else
         {
@@ -150,7 +150,7 @@ public sealed class TestApp : IAsyncDisposable
     /// <summary>
     /// Registers through <c>POST /users</c> with the current invite code.
     /// </summary>
-    public async Task<UserResponse> RegisterAsync(string username, string password = Password)
+    internal async Task<UserResponse> RegisterAsync(string username, string password = Password)
     {
         var response = await CreateClient().PostAsJsonAsync(
             "users",
