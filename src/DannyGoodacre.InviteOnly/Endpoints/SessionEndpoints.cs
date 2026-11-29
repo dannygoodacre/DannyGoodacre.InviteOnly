@@ -27,6 +27,7 @@ internal static class SessionEndpoints
         SignInRequest request,
         UserManager<User> userManager,
         SignInManager<User> signInManager,
+        IPasswordHasher<User> passwordHasher,
         TimeProvider timeProvider,
         HttpContext httpContext)
     {
@@ -39,7 +40,25 @@ internal static class SessionEndpoints
 
         if (user is null)
         {
+            // Spends the same time as a real check, so timing does not reveal unknown usernames.
+            passwordHasher.HashPassword(new User(), request.Password);
+
             return Problems.Unauthorized(InvalidCredentials);
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, request.Password))
+        {
+            if (!await userManager.IsLockedOutAsync(user))
+            {
+                await userManager.AccessFailedAsync(user);
+            }
+
+            return Problems.Unauthorized(InvalidCredentials);
+        }
+
+        if (user.IsDisabled)
+        {
+            return Problems.Forbidden("The account is disabled.");
         }
 
         var result = await signInManager.PasswordSignInAsync(user, request.Password, request.RememberMe, lockoutOnFailure: true);
@@ -52,11 +71,6 @@ internal static class SessionEndpoints
         if (!result.IsLockedOut)
         {
             return Problems.Unauthorized(InvalidCredentials);
-        }
-
-        if (user.IsDisabled)
-        {
-            return Problems.Forbidden("The account is disabled.");
         }
 
         if (user.LockoutEnd is { } lockoutEnd)
