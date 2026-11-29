@@ -113,6 +113,6 @@ public sealed class SignInTests
         var response = await app.CreateClient().Post("sessions", new { username = "alice" });
 
         AssertStatus(HttpStatusCode.BadRequest, response);
-        Assert.Contains("Password", (await response.ReadValidationProblemAsync()).Errors.Keys);
+        Assert.Contains("password", (await response.ReadValidationProblemAsync()).Errors.Keys);
     }
 }
