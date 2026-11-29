@@ -121,10 +121,16 @@ internal static class SessionEndpoints
         }
 
         // A locked-out user is the likely caller.
-        await userManager.SetLockoutEndDateAsync(user, null);
-        await userManager.ResetAccessFailedCountAsync(user);
+        var lockoutReset = await userManager.SetLockoutEndDateAsync(user, null);
 
-        return Results.NoContent();
+        if (!lockoutReset.Succeeded)
+        {
+            return Problems.From(lockoutReset);
+        }
+
+        var failuresReset = await userManager.ResetAccessFailedCountAsync(user);
+
+        return failuresReset.Succeeded ? Results.NoContent() : Problems.From(failuresReset);
 
         static IResult InvalidToken()
             => Results.Problem(statusCode: StatusCodes.Status400BadRequest, detail: InvalidResetToken);
