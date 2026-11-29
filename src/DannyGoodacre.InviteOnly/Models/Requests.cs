@@ -4,6 +4,6 @@ public sealed record SignInRequest(string Username, string Password, bool Rememb
 
 public sealed record PasswordResetRequest(string Username, string Token, string NewPassword);
 
-public sealed record RegistrationRequest(string Username, string Password, string InviteCode, string? Email = null);
+public sealed record RegistrationRequest(string Username, string Password, string InviteCode);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);

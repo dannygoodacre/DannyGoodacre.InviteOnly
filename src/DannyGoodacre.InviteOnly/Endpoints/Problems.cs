@@ -9,8 +9,7 @@ internal static class Problems
     private static readonly HashSet<string> ConflictCodes =
     [
         nameof(IdentityErrorDescriber.ConcurrencyFailure),
-        nameof(IdentityErrorDescriber.DuplicateUserName),
-        nameof(IdentityErrorDescriber.DuplicateEmail)
+        nameof(IdentityErrorDescriber.DuplicateUserName)
     ];
 
     /// <summary>

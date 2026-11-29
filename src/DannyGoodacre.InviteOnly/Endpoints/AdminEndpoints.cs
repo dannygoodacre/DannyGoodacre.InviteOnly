@@ -49,7 +49,6 @@ internal static class AdminEndpoints
             new UserResponse(
                 user.Id, 
                 user.UserName ?? "", 
-                user.Email, 
                 adminIds.Contains(user.Id),
                 !user.IsDisabled));
 

@@ -2,7 +2,7 @@
 
 Accounts and sign-in for a small, private ASP.NET Core app, built on ASP.NET Core Identity:
 
-- Accounts have a username; email is optional.
+- Accounts have a username and password; there is no email.
 - Registering requires the current invite code, a GUID that admins can view and replace.
 - Admins can disable and re-enable individual accounts, issue password reset tokens, and make other users admins.
 - Sign-in uses Identity's cookie.
@@ -75,7 +75,7 @@ The package has one option of its own, bound from the `Identity` configuration s
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `InitialAdmin` | none | `Username`, `Password`, and `Email` of the first admin; `Email` is needed only when Identity requires a unique email. See [Startup initialization](#startup-initialization). |
+| `InitialAdmin` | none | `Username` and `Password` of the first admin. See [Startup initialization](#startup-initialization). |
 | `SecurityStampValidationIntervalMinutes` | `1` | How often a signed-in user's cookie is checked against the database. See [How changes reach existing sessions](#how-changes-reach-existing-sessions). |
 
 Configure everything else through ASP.NET Core Identity, **after** `AddUsernameIdentity`, so your settings win:
@@ -84,7 +84,6 @@ Configure everything else through ASP.NET Core Identity, **after** `AddUsernameI
 builder.Services.Configure<IdentityOptions>(options =>
 {
     options.Password.RequiredLength = 10;
-    options.User.RequireUniqueEmail = true;   // registration then requires an email
 });
 
 builder.Services.ConfigureApplicationCookie(options => options.ExpireTimeSpan = TimeSpan.FromDays(30));
@@ -98,7 +97,7 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options => option
 | `SecurityStampValidatorOptions.ValidationInterval` | `SecurityStampValidationIntervalMinutes`, 1 minute by default (Identity's default is 30) | How quickly admin changes, disabling, and password changes reach existing sessions |
 | Application cookie `OnRedirectToLogin`, `OnRedirectToAccessDenied` | 401 and 403 | These are API endpoints, so there is no login page to redirect to |
 
-Everything else is Identity's default: no email required, lockout for five minutes after five failed sign-ins, reset tokens valid for one day, and Identity's password rules.
+Everything else is Identity's default: lockout for five minutes after five failed sign-ins, reset tokens valid for one day, and Identity's password rules.
 
 ## Endpoints
 
@@ -116,8 +115,8 @@ All endpoints return `ProblemDetails`, or a validation problem on failure, keyed
 
 | Method and path | Auth | Behavior |
 | --- | --- | --- |
-| `POST /users` | anonymous | `{ username, password, inviteCode, email? }`. 201 with `Location` and the new user, who can sign in straight away; 403 for a missing or wrong invite code; 409 if the username is taken. |
-| `GET /users/me` | signed in | `{ id, username, email, isAdmin, isEnabled }`. 401, and the cookie is cleared, if the user no longer exists. |
+| `POST /users` | anonymous | `{ username, password, inviteCode }`. 201 with `Location` and the new user, who can sign in straight away; 403 for a missing or wrong invite code; 409 if the username is taken. |
+| `GET /users/me` | signed in | `{ id, username, isAdmin, isEnabled }`. 401, and the cookie is cleared, if the user no longer exists. |
 | `PUT /users/me/password` | signed in | `{ currentPassword, newPassword }`. The caller stays signed in; their other sessions end. |
 | `DELETE /users/{id}` | self, or admin | See [Disable rather than delete](#disable-rather-than-delete). Signs out when deleting yourself. |
 

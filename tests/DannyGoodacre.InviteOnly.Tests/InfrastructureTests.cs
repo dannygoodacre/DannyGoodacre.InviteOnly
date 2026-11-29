@@ -109,7 +109,6 @@ public sealed class InfrastructureTests
         var identity = app.Services.GetRequiredService<IOptions<IdentityOptions>>().Value;
         var cookie = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(IdentityConstants.ApplicationScheme);
 
-        Assert.False(identity.User.RequireUniqueEmail);
         Assert.Equal(5, identity.Lockout.MaxFailedAccessAttempts);
         Assert.Equal(TimeSpan.FromMinutes(5), identity.Lockout.DefaultLockoutTimeSpan);
         Assert.Equal(TimeSpan.FromMinutes(1), app.Services.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval);
