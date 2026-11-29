@@ -42,6 +42,12 @@ public static class ServiceCollectionExtensions
                 optionsBuilder.Configure(configure);
             }
 
+            optionsBuilder
+                .Validate(
+                    options => options.SecurityStampValidationIntervalMinutes >= 0,
+                    $"{nameof(IdentityProviderOptions.SecurityStampValidationIntervalMinutes)} cannot be negative.")
+                .ValidateOnStart();
+
             var identity = services.AddIdentityCore<User>()
                 .AddRoles<Role>()
                 .AddEntityFrameworkStores<TContext>()
