@@ -1,5 +1,8 @@
 namespace DannyGoodacre.InviteOnly;
 
+/// <summary>
+/// The role and authorization policy the package uses for admins.
+/// </summary>
 public static class InviteOnlyDefaults
 {
     /// <summary>

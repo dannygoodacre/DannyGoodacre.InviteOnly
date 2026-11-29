@@ -10,6 +10,9 @@ using Microsoft.Extensions.Options;
 
 namespace DannyGoodacre.InviteOnly;
 
+/// <summary>
+/// Registers the package's services.
+/// </summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -20,7 +23,7 @@ public static class ServiceCollectionExtensions
         /// usual <c>Configure</c> for <see cref="IdentityOptions"/> and <c>ConfigureApplicationCookie</c>.
         /// </summary>
         /// <param name="configuration">
-        /// The application configuration. <see cref="InviteOnlyOptions"/> is bound from its <c>Identity</c>
+        /// The application configuration. <see cref="InviteOnlyOptions"/> is bound from its <c>InviteOnly</c>
         /// section.
         /// </param>
         /// <param name="configure">Configures <see cref="InviteOnlyOptions"/> after binding.</param>

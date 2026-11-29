@@ -6,6 +6,9 @@ using Microsoft.Extensions.Options;
 
 namespace DannyGoodacre.InviteOnly;
 
+/// <summary>
+/// Startup initialization for the package.
+/// </summary>
 public static class ServiceProviderExtensions
 {
     extension(IServiceProvider serviceProvider)
