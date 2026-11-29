@@ -46,7 +46,6 @@ internal static class SessionEndpoints
             return Problems.Unauthorized(InvalidCredentials);
         }
 
-        // Lockout and disabling are reported only after a correct password, so they reveal nothing about the username.
         if (!await userManager.CheckPasswordAsync(user, request.Password))
         {
             if (!await userManager.IsLockedOutAsync(user))

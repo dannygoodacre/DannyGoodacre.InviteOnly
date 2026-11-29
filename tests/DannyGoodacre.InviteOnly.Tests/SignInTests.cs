@@ -50,7 +50,7 @@ public sealed class SignInTests
         var wrong = await client.Post("sessions", new { username = "alice", password = WrongPassword });
 
         Assert.Equal(wrong.StatusCode, unknown.StatusCode);
-        Assert.Equal(await wrong.Content.ReadAsStringAsync(), await unknown.Content.ReadAsStringAsync());
+        Assert.Equal(await wrong.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), await unknown.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
