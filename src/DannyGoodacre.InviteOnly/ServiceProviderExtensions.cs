@@ -55,13 +55,8 @@ public static class ServiceProviderExtensions
 
     private static async Task EnsureAdminAsync(UserManager<User> userManager, InitialAdminOptions? initialAdmin)
     {
-        if (initialAdmin is { Username.Length: > 0 })
+        if (initialAdmin is { Username.Length: > 0 } && await userManager.FindByNameAsync(initialAdmin.Username) is null)
         {
-            if (await userManager.FindByNameAsync(initialAdmin.Username) is not null)
-            {
-                return;
-            }
-
             var admin = new User
             {
                 UserName = initialAdmin.Username,
@@ -70,15 +65,13 @@ public static class ServiceProviderExtensions
 
             Check(await userManager.CreateAsync(admin, initialAdmin.Password));
             Check(await userManager.AddToRoleAsync(admin, IdentityDefaults.AdminRole));
-
-            return;
         }
 
         if (await userManager.CountEnabledAdminsAsync() == 0)
         {
             throw new InvalidOperationException(
                 $"There is no enabled user in the '{IdentityDefaults.AdminRole}' role. "
-                + $"Set '{IdentityProviderOptions.SectionName}:{nameof(IdentityProviderOptions.InitialAdmin)}' to create one.");
+                + $"Set '{IdentityProviderOptions.SectionName}:{nameof(IdentityProviderOptions.InitialAdmin)}' to a username that is not taken to create one.");
         }
     }
 

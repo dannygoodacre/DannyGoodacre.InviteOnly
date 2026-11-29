@@ -198,7 +198,7 @@ A token stops working when it expires (`DataProtectionTokenProviderOptions.Token
 
 1. Creates the `Admin` role if it is missing.
 2. Creates the invite code if it is missing.
-3. If `InitialAdmin` is set and no user has that username, creates the user and makes them an admin. Otherwise it does nothing, so you can remove the password from configuration after the first run. Without `InitialAdmin`, it throws if there is no enabled admin.
+3. If `InitialAdmin` is set and no user has that username, creates the user and makes them an admin; an existing user with that username is left untouched, so you can remove the password from configuration after the first run. Then, always, it throws if there is no enabled admin, for example when a regular or disabled user holds the `InitialAdmin` username.
 
 If any step fails, nothing is saved and it throws `InvalidOperationException`.
 
