@@ -40,25 +40,37 @@ public sealed class SignInTests
     }
 
     [Fact]
-    public async Task SignIn_AfterTooManyFailures_Returns429WithRetryAfter()
+    public async Task SignIn_UnknownUserAndWrongPassword_ReturnIdenticalResponses()
     {
         await using var app = await TestApp.StartAsync();
         await app.CreateUserAsync("alice");
         var client = app.CreateClient();
 
-        for (int attempt = 1; attempt < 5; attempt++)
+        var unknown = await client.Post("sessions", new { username = "nobody", password = WrongPassword });
+        var wrong = await client.Post("sessions", new { username = "alice", password = WrongPassword });
+
+        Assert.Equal(wrong.StatusCode, unknown.StatusCode);
+        Assert.Equal(await wrong.Content.ReadAsStringAsync(), await unknown.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task SignIn_AfterTooManyFailures_Returns429WithRetryAfterOnlyForCorrectPassword()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.CreateUserAsync("alice");
+        var client = app.CreateClient();
+
+        for (int attempt = 1; attempt <= 5; attempt++)
         {
             AssertStatus(HttpStatusCode.Unauthorized, await client.Post("sessions", new { username = "alice", password = WrongPassword }));
         }
 
-        var lockedOut = await client.Post("sessions", new { username = "alice", password = WrongPassword });
+        var lockedOut = await client.Post("sessions", new { username = "alice", password = TestApp.Password });
         AssertStatus(HttpStatusCode.TooManyRequests, lockedOut);
 
         var retryAfter = lockedOut.Headers.RetryAfter?.Delta;
         Assert.NotNull(retryAfter);
         Assert.InRange(retryAfter.Value, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(5));
-
-        AssertStatus(HttpStatusCode.TooManyRequests, await client.Post("sessions", new { username = "alice", password = TestApp.Password }));
     }
 
     [Fact]
@@ -70,6 +82,15 @@ public sealed class SignInTests
         var response = await app.CreateClient().Post("sessions", new { username = "alice", password = TestApp.Password });
 
         AssertStatus(HttpStatusCode.Forbidden, response);
+    }
+
+    [Fact]
+    public async Task SignIn_DisabledUser_WrongPassword_Returns401()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.CreateUserAsync("alice", disabled: true);
+
+        AssertStatus(HttpStatusCode.Unauthorized, await app.CreateClient().Post("sessions", new { username = "alice", password = WrongPassword }));
     }
 
     [Fact]

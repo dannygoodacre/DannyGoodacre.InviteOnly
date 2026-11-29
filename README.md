@@ -102,13 +102,13 @@ Everything else is Identity's default: no email required, lockout for five minut
 
 ## Endpoints
 
-All endpoints return `ProblemDetails`, or a validation problem keyed by Identity's error code, on failure. Status codes: 401 not signed in or bad credentials, 403 not an admin, a wrong invite code, or a disabled account, 404 unknown user, 409 conflicts (a taken username, [admin protection](#admin-protection), related data, two admins editing the same user at once), 429 locked out.
+All endpoints return `ProblemDetails`, or a validation problem keyed by Identity's error code, on failure. Status codes: 401 not signed in or bad credentials (a wrong password and an unknown username look identical), 403 not an admin, a wrong invite code, or a disabled account (at sign-in, only after a correct password), 404 unknown user, 409 conflicts (a taken username, [admin protection](#admin-protection), related data, two admins editing the same user at once), 429 locked out (at sign-in, only after a correct password).
 
 **Sessions** (`MapIdentitySessionEndpoints`)
 
 | Method and path | Auth | Behavior |
 | --- | --- | --- |
-| `POST /sessions` | anonymous | `{ username, password, rememberMe }`. 204 and a cookie on success; 401 for wrong credentials; 403 for a disabled account; 429 when locked out, with `Retry-After`. `rememberMe` makes the cookie persistent. |
+| `POST /sessions` | anonymous | `{ username, password, rememberMe }`. 204 and a cookie on success; 401 for a wrong password or unknown username (identical responses); 403 for a disabled account and 429 when locked out (with `Retry-After`), both only after a correct password. `rememberMe` makes the cookie persistent. |
 | `DELETE /sessions` | signed in | Signs out. 204. |
 | `POST /password-reset` | anonymous | `{ username, token, newPassword }`. Sets the password and clears any lockout. 400 with the same body for an unknown username and for an invalid or expired token. |
 
@@ -162,7 +162,7 @@ What a regular user can do inside your app, such as whose turn it is, belongs to
 
 ### Disabling accounts
 
-Disabling uses Identity's own lockout: a disabled account is locked out until the year 9999, and its security stamp changes, so its sessions end at the next check. Enabling clears the lockout. Disabled accounts cannot sign in (403), and no reset token is issued for them.
+Disabling uses Identity's own lockout: a disabled account is locked out until the year 9999, and its security stamp changes, so its sessions end at the next check. Enabling clears the lockout. Disabled accounts cannot sign in (403, reported only after a correct password, so sign-in does not reveal which usernames exist), and no reset token is issued for them.
 
 ### Admin protection
 
