@@ -14,7 +14,7 @@ internal static class AdminEndpoints
 {
     public static void Map(RouteGroupBuilder group)
     {
-        group.RequireAuthorization(IdentityDefaults.AdminPolicy);
+        group.RequireAuthorization(InviteOnlyDefaults.AdminPolicy);
 
         group.MapGet("users", ListUsersAsync);
 
@@ -42,7 +42,7 @@ internal static class AdminEndpoints
             .OrderBy(user => user.NormalizedUserName)
             .ToListAsync(cancellationToken);
 
-        var adminIds = (await userManager.GetUsersInRoleAsync(IdentityDefaults.AdminRole))
+        var adminIds = (await userManager.GetUsersInRoleAsync(InviteOnlyDefaults.AdminRole))
             .Select(admin => admin.Id)
             .ToHashSet();
 
@@ -154,12 +154,12 @@ internal static class AdminEndpoints
             return Problems.UserNotFound();
         }
 
-        if (await userManager.IsInRoleAsync(user, IdentityDefaults.AdminRole))
+        if (await userManager.IsInRoleAsync(user, InviteOnlyDefaults.AdminRole))
         {
             return Results.NoContent();
         }
 
-        var result = await userManager.AddToRoleAsync(user, IdentityDefaults.AdminRole);
+        var result = await userManager.AddToRoleAsync(user, InviteOnlyDefaults.AdminRole);
 
         return result.Succeeded 
             ? Results.NoContent() 
@@ -175,7 +175,7 @@ internal static class AdminEndpoints
             return Problems.UserNotFound();
         }
 
-        if (!await userManager.IsInRoleAsync(user, IdentityDefaults.AdminRole))
+        if (!await userManager.IsInRoleAsync(user, InviteOnlyDefaults.AdminRole))
         {
             return Results.NoContent();
         }
@@ -185,7 +185,7 @@ internal static class AdminEndpoints
             return Problems.LastAdmin();
         }
 
-        var result = await userManager.RemoveFromRoleAsync(user, IdentityDefaults.AdminRole);
+        var result = await userManager.RemoveFromRoleAsync(user, InviteOnlyDefaults.AdminRole);
 
         return result.Succeeded 
             ? Results.NoContent() 

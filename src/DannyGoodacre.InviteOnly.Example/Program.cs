@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ExampleContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Example")));
 
-builder.Services.AddUsernameIdentity<ExampleContext>(builder.Configuration);
+builder.Services.AddInviteOnly<ExampleContext>(builder.Configuration);
 
 // Keeps the keys that encrypt the sign-in cookie in the database, so sessions survive restarts and redeploys. A fixed
 // application name keeps them valid if the app moves to another folder or host.
@@ -31,7 +31,7 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGroup("identity").MapIdentityEndpoints();
+app.MapGroup("identity").MapInviteOnlyEndpoints();
 
 // Any signed-in user: their own player profile and games.
 app.MapGet("games/me", async (ClaimsPrincipal user, ExampleContext db) =>
@@ -64,14 +64,14 @@ app.MapGet("games", async (ExampleContext db) =>
 
         return Results.Ok(games);
     })
-    .RequireAuthorization(IdentityDefaults.AdminPolicy);
+    .RequireAuthorization(InviteOnlyDefaults.AdminPolicy);
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<ExampleContext>().Database.MigrateAsync();
 }
 
-await app.Services.InitializeIdentityAsync();
+await app.Services.InitializeInviteOnlyAsync();
 
 if (app.Environment.IsDevelopment())
 {

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DannyGoodacre.InviteOnly.Example;
 
-public sealed class ExampleContext(DbContextOptions<ExampleContext> options) : IdentityContext(options)
+public sealed class ExampleContext(DbContextOptions<ExampleContext> options) : InviteOnlyContext(options)
 {
     public DbSet<Player> Players => Set<Player>();
 

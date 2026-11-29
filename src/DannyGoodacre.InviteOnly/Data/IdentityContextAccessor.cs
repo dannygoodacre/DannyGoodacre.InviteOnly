@@ -2,11 +2,11 @@ namespace DannyGoodacre.InviteOnly.Data;
 
 internal interface IIdentityContextAccessor
 {
-    IdentityContext Context { get; }
+    InviteOnlyContext Context { get; }
 }
 
 internal sealed class IdentityContextAccessor<TContext>(TContext context) : IIdentityContextAccessor
-    where TContext : IdentityContext
+    where TContext : InviteOnlyContext
 {
-    public IdentityContext Context => context;
+    public InviteOnlyContext Context => context;
 }

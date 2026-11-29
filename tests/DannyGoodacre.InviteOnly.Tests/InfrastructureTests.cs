@@ -43,14 +43,14 @@ public sealed class InfrastructureTests
     [Fact]
     public async Task EachEndpointGroup_CanBeMappedOnItsOwn()
     {
-        await using var sessionsOnly = await TestApp.StartAsync(map: app => app.MapGroup("auth").MapIdentitySessionEndpoints());
+        await using var sessionsOnly = await TestApp.StartAsync(map: app => app.MapGroup("auth").MapSessionEndpoints());
         await sessionsOnly.CreateUserAsync("alice");
         var client = sessionsOnly.CreateClient();
         AssertStatus(HttpStatusCode.NoContent, await client.Post("auth/sessions", new { username = "alice", password = TestApp.Password }));
         AssertStatus(HttpStatusCode.NotFound, await client.Get("auth/users/me"));
         AssertStatus(HttpStatusCode.NotFound, await client.Get("users/me"));
 
-        await using var usersOnly = await TestApp.StartAsync(map: app => app.MapIdentityUserEndpoints());
+        await using var usersOnly = await TestApp.StartAsync(map: app => app.MapUserEndpoints());
         AssertStatus(HttpStatusCode.Created, await usersOnly.CreateClient().Post("users", new { username = "alice", password = TestApp.Password, inviteCode = await usersOnly.GetInviteCodeAsync() }));
         AssertStatus(HttpStatusCode.NotFound, await usersOnly.CreateClient().Post("sessions", new { username = "alice", password = TestApp.Password }));
     }
@@ -58,7 +58,7 @@ public sealed class InfrastructureTests
     [Fact]
     public async Task LocationHeaders_IncludeThePrefix()
     {
-        await using var app = await TestApp.StartAsync(map: app => app.MapGroup("identity").MapIdentityEndpoints());
+        await using var app = await TestApp.StartAsync(map: app => app.MapGroup("identity").MapInviteOnlyEndpoints());
         var admin = app.CreateClient();
         AssertStatus(HttpStatusCode.NoContent, await admin.Post("identity/sessions", new { username = TestApp.AdminUsername, password = TestApp.AdminPassword }));
 
@@ -76,7 +76,7 @@ public sealed class InfrastructureTests
         services.AddLogging();
         services.AddDbContext<TestIdentityContext>(options => options.UseSqlite("DataSource=:memory:"));
 
-        services.AddUsernameIdentity<TestIdentityContext>();
+        services.AddInviteOnly<TestIdentityContext>();
         services.AddAuthentication();
         services.AddAuthentication(options => options.RequireAuthenticatedSignIn = false);
 
@@ -93,7 +93,7 @@ public sealed class InfrastructureTests
         services.AddLogging();
         services.AddDbContext<TestIdentityContext>(options => options.UseSqlite("DataSource=:memory:"));
 
-        services.AddUsernameIdentity<TestIdentityContext>();
+        services.AddInviteOnly<TestIdentityContext>();
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(10));
         services.Configure<IdentityOptions>(options => options.Password.RequiredLength = 12);
 
@@ -124,13 +124,13 @@ public sealed class InfrastructureTests
     public void SecurityStampValidationInterval_IsReadFromConfiguration()
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Identity:SecurityStampValidationIntervalMinutes"] = "5" })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["InviteOnly:SecurityStampValidationIntervalMinutes"] = "5" })
             .Build();
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddDbContext<TestIdentityContext>(options => options.UseSqlite("DataSource=:memory:"));
 
-        services.AddUsernameIdentity<TestIdentityContext>(configuration);
+        services.AddInviteOnly<TestIdentityContext>(configuration);
 
         using var provider = services.BuildServiceProvider();
         Assert.Equal(TimeSpan.FromMinutes(5), provider.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval);
@@ -142,11 +142,11 @@ public sealed class InfrastructureTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddDbContext<TestIdentityContext>(options => options.UseSqlite("DataSource=:memory:"));
-        services.AddUsernameIdentity<TestIdentityContext>(configure: options => options.SecurityStampValidationIntervalMinutes = -1);
+        services.AddInviteOnly<TestIdentityContext>(configure: options => options.SecurityStampValidationIntervalMinutes = -1);
 
         using var provider = services.BuildServiceProvider();
 
-        var exception = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<IdentityProviderOptions>>().Value);
+        var exception = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<InviteOnlyOptions>>().Value);
         Assert.Contains("SecurityStampValidationIntervalMinutes", exception.Message);
     }
 

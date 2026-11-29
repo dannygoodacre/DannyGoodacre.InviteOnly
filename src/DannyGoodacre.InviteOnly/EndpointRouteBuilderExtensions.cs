@@ -11,33 +11,33 @@ public static class EndpointRouteBuilderExtensions
         /// <summary>
         /// Maps <c>POST /sessions</c> (sign in), <c>DELETE /sessions</c> (sign out), and <c>POST /password-reset</c>.
         /// </summary>
-        public RouteGroupBuilder MapIdentitySessionEndpoints()
+        public RouteGroupBuilder MapSessionEndpoints()
             => endpoints.MapIdentityGroup(SessionEndpoints.Map);
 
         /// <summary>
         /// Maps <c>POST /users</c> (registration), <c>GET /users/me</c>, <c>PUT /users/me/password</c>, and
         /// <c>DELETE /users/{id}</c>.
         /// </summary>
-        public RouteGroupBuilder MapIdentityUserEndpoints()
+        public RouteGroupBuilder MapUserEndpoints()
             => endpoints.MapIdentityGroup(UserEndpoints.Map);
 
         /// <summary>
         /// Maps the admin-only endpoints: the user list, enabling and disabling accounts, password reset tokens, admin
         /// membership, and the invite code.
         /// </summary>
-        public RouteGroupBuilder MapIdentityAdminEndpoints()
+        public RouteGroupBuilder MapAdminEndpoints()
             => endpoints.MapIdentityGroup(AdminEndpoints.Map);
 
         /// <summary>
         /// Maps the session, user, and admin endpoints under one parent group.
         /// </summary>
-        public RouteGroupBuilder MapIdentityEndpoints()
+        public RouteGroupBuilder MapInviteOnlyEndpoints()
         {
             var group = endpoints.MapGroup("");
 
-            group.MapIdentitySessionEndpoints();
-            group.MapIdentityUserEndpoints();
-            group.MapIdentityAdminEndpoints();
+            group.MapSessionEndpoints();
+            group.MapUserEndpoints();
+            group.MapAdminEndpoints();
 
             return group;
         }

@@ -1,6 +1,6 @@
 namespace DannyGoodacre.InviteOnly;
 
-public static class IdentityDefaults
+public static class InviteOnlyDefaults
 {
     /// <summary>
     /// The role whose members can do everything: manage accounts, admins, and the invite code.
