@@ -35,7 +35,6 @@ internal static class UserExtensions
             => new(
                 user.Id,
                 user.UserName ?? "",
-                user.Email,
                 await userManager.IsInRoleAsync(user, IdentityDefaults.AdminRole),
                 !user.IsDisabled);
     }

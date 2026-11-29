@@ -12,33 +12,6 @@ namespace DannyGoodacre.InviteOnly.Tests;
 public sealed class UserTests
 {
     [Fact]
-    public async Task Registration_WhenUniqueEmailIsRequired_RejectsMissingOrDuplicateEmail()
-    {
-        await using var app = await TestApp.StartAsync(
-            options => options.InitialAdmin!.Email = "admin@example.com",
-            services: RequireUniqueEmail);
-        var code = await app.GetInviteCodeAsync();
-        var client = app.CreateClient();
-
-        var withoutEmail = await client.Post("users", new { username = "alice", password = TestApp.Password, inviteCode = code });
-        AssertStatus(HttpStatusCode.BadRequest, withoutEmail);
-        Assert.Contains("InvalidEmail", (await withoutEmail.ReadValidationProblemAsync()).Errors.Keys);
-
-        AssertStatus(HttpStatusCode.Created, await client.Post("users", new { username = "alice", password = TestApp.Password, inviteCode = code, email = "alice@example.com" }));
-        AssertStatus(HttpStatusCode.Conflict, await client.Post("users", new { username = "bob", password = TestApp.Password, inviteCode = code, email = "alice@example.com" }));
-    }
-
-    [Fact]
-    public async Task Initialization_WhenUniqueEmailIsRequired_RequiresInitialAdminEmail()
-    {
-        await using var app = await TestApp.StartAsync(services: RequireUniqueEmail, initialize: false);
-
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken));
-
-        Assert.Contains("InvalidEmail", exception.Message);
-    }
-
-    [Fact]
     public async Task Registration_ReturnsLocationOfTheNewUser()
     {
         await using var app = await TestApp.StartAsync();
@@ -162,16 +135,13 @@ public sealed class UserTests
         var first = (await firstManager.FindByNameAsync("alice"))!;
         var second = (await secondManager.FindByNameAsync("alice"))!;
 
-        first.Email = "first@example.com";
+        first.PhoneNumber = "1";
         var firstResult = await firstManager.UpdateAsync(first);
-        second.Email = "second@example.com";
+        second.PhoneNumber = "2";
         var secondResult = await secondManager.UpdateAsync(second);
 
         Assert.True(firstResult.Succeeded);
         Assert.Equal([nameof(IdentityErrorDescriber.ConcurrencyFailure)], secondResult.Errors.Select(error => error.Code));
         Assert.Equal(StatusCodes.Status409Conflict, Assert.IsAssignableFrom<IStatusCodeHttpResult>(Problems.From(secondResult)).StatusCode);
     }
-
-    private static void RequireUniqueEmail(IServiceCollection services)
-        => services.Configure<IdentityOptions>(options => options.User.RequireUniqueEmail = true);
 }

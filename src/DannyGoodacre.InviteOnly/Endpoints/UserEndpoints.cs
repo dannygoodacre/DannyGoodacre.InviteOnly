@@ -47,11 +47,7 @@ internal static class UserEndpoints
             return Problems.Forbidden("Invalid invite code.");
         }
 
-        var user = new User
-        {
-            UserName = request.Username,
-            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim()
-        };
+        var user = new User { UserName = request.Username };
 
         var result = await userManager.CreateAsync(user, request.Password);
 

@@ -1,6 +1,6 @@
 namespace DannyGoodacre.InviteOnly.Models;
 
-public sealed record UserResponse(Guid Id, string Username, string? Email, bool IsAdmin, bool IsEnabled);
+public sealed record UserResponse(Guid Id, string Username, bool IsAdmin, bool IsEnabled);
 
 /// <summary>
 /// A password reset token for the admin to pass on to the user.

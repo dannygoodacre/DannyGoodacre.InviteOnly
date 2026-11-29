@@ -26,9 +26,4 @@ public sealed class InitialAdminOptions
     public string Username { get; set; } = "";
 
     public string Password { get; set; } = "";
-
-    /// <summary>
-    /// Required when <c>IdentityOptions.User.RequireUniqueEmail</c> is <see langword="true"/>.
-    /// </summary>
-    public string? Email { get; set; }
 }

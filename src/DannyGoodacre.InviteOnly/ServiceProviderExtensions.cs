@@ -57,11 +57,7 @@ public static class ServiceProviderExtensions
     {
         if (initialAdmin is { Username.Length: > 0 } && await userManager.FindByNameAsync(initialAdmin.Username) is null)
         {
-            var admin = new User
-            {
-                UserName = initialAdmin.Username,
-                Email = string.IsNullOrWhiteSpace(initialAdmin.Email) ? null : initialAdmin.Email
-            };
+            var admin = new User { UserName = initialAdmin.Username };
 
             Check(await userManager.CreateAsync(admin, initialAdmin.Password));
             Check(await userManager.AddToRoleAsync(admin, IdentityDefaults.AdminRole));
