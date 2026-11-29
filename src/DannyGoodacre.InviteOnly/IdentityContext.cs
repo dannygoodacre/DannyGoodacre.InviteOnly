@@ -9,10 +9,9 @@ namespace DannyGoodacre.InviteOnly;
 /// The base class for the application's <see cref="DbContext"/>. It holds the Identity tables, the invite code, and
 /// a table for Data Protection keys, so the application's migrations include all of them.
 /// </summary>
-public abstract class IdentityContext : IdentityDbContext<User, Role, Guid>, IDataProtectionKeyContext
+public abstract class IdentityContext(DbContextOptions options)
+    : IdentityDbContext<User, Role, Guid>(options), IDataProtectionKeyContext
 {
-    protected IdentityContext(DbContextOptions options) : base(options) { }
-
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
