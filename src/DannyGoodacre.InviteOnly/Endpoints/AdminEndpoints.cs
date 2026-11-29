@@ -38,6 +38,7 @@ internal static class AdminEndpoints
     private static async Task<IResult> ListUsersAsync(UserManager<User> userManager, CancellationToken cancellationToken)
     {
         var users = await userManager.Users
+            .AsNoTracking()
             .OrderBy(user => user.NormalizedUserName)
             .ToListAsync(cancellationToken);
 
