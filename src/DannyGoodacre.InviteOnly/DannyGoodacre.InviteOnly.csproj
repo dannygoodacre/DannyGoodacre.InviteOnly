@@ -5,7 +5,14 @@
     <PackageId>DannyGoodacre.InviteOnly</PackageId>
     <Authors>Danny Goodacre</Authors>
     <Description>Username accounts for small private ASP.NET Core apps: invite-code registration, admin-managed accounts and password resets, and cookie sign-in, on ASP.NET Core Identity.</Description>
+    <Copyright>Copyright (c) Danny Goodacre</Copyright>
+    <PackageTags>aspnetcore;identity;authentication;invite-only;cookies</PackageTags>
+    <PackageProjectUrl>https://github.com/dannygoodacre/DannyGoodacre.InviteOnly</PackageProjectUrl>
     <RepositoryUrl>https://github.com/dannygoodacre/DannyGoodacre.InviteOnly</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <ImplicitUsings>enable</ImplicitUsings>
