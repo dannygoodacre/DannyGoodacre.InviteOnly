@@ -137,6 +137,20 @@ public sealed class InfrastructureTests
         Assert.Equal(TimeSpan.FromMinutes(5), provider.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval);
     }
 
+    [Fact]
+    public void SecurityStampValidationInterval_WhenNegative_IsRejected()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContext<TestIdentityContext>(options => options.UseSqlite("DataSource=:memory:"));
+        services.AddUsernameIdentity<TestIdentityContext>(configure: options => options.SecurityStampValidationIntervalMinutes = -1);
+
+        using var provider = services.BuildServiceProvider();
+
+        var exception = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<IdentityProviderOptions>>().Value);
+        Assert.Contains("SecurityStampValidationIntervalMinutes", exception.Message);
+    }
+
     private static Task<int> CountKeysAsync(TestApp app)
         => app.WithScopeAsync(services => services.GetRequiredService<TestIdentityContext>()
             .DataProtectionKeys.CountAsync(TestContext.Current.CancellationToken));
