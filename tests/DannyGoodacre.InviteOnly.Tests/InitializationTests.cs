@@ -70,6 +70,15 @@ public sealed class InitializationTests
     }
 
     [Fact]
+    public async Task Initialization_InitialAdminUsernameTakenByNonAdmin_Throws()
+    {
+        await using var app = await TestApp.StartAsync(initialize: false);
+        await app.CreateUserAsync(TestApp.AdminUsername);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Initialization_FailingPartway_LeavesDatabaseUnchanged()
     {
         await using var app = await TestApp.StartAsync(options => options.InitialAdmin!.Password = "short", initialize: false);
