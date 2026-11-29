@@ -50,7 +50,7 @@ internal static class UserEndpoints
         var user = new User
         {
             UserName = request.Username,
-            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim()
+            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email
         };
 
         var result = await userManager.CreateAsync(user, request.Password);
