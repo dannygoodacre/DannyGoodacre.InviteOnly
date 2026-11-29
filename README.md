@@ -20,10 +20,10 @@ dotnet add package DannyGoodacre.InviteOnly
 
 ## Setup
 
-Derive your `DbContext` from `IdentityContext`:
+Derive your `DbContext` from `InviteOnlyContext`:
 
 ```csharp
-public sealed class BlackjackContext(DbContextOptions<BlackjackContext> options) : IdentityContext(options)
+public sealed class BlackjackContext(DbContextOptions<BlackjackContext> options) : InviteOnlyContext(options)
 {
     public DbSet<Table> Tables => Set<Table>();
 }
@@ -34,7 +34,7 @@ Then register, map, and initialize:
 ```csharp
 builder.Services.AddDbContext<BlackjackContext>(o => o.UseSqlite(connectionString));
 
-builder.Services.AddUsernameIdentity<BlackjackContext>(builder.Configuration);
+builder.Services.AddInviteOnly<BlackjackContext>(builder.Configuration);
 
 builder.Services.AddDataProtection()
     .SetApplicationName("Blackjack")
@@ -45,28 +45,28 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGroup("identity").MapIdentityEndpoints();
+app.MapGroup("identity").MapInviteOnlyEndpoints();
 
 app.MapPost("tables", (ClaimsPrincipal user) => ... user.GetUserId() ...)
-    .RequireAuthorization(IdentityDefaults.AdminPolicy);
+    .RequireAuthorization(InviteOnlyDefaults.AdminPolicy);
 
-await app.Services.InitializeIdentityAsync();
+await app.Services.InitializeInviteOnlyAsync();
 await app.RunAsync();
 ```
 
-- `AddUsernameIdentity<TContext>` registers Identity with the EF Core stores on `TContext`, cookie authentication, and the `Admin` authorization policy. It returns Identity's own `IdentityBuilder`. The name avoids a clash with Microsoft's `AddIdentity`.
+- `AddInviteOnly<TContext>` registers Identity with the EF Core stores on `TContext`, cookie authentication, and the `Admin` authorization policy. It returns Identity's own `IdentityBuilder`. The name avoids a clash with Microsoft's `AddIdentity`.
 - `AddDataProtection()...PersistKeysToDbContext<TContext>()` keeps sessions alive across restarts. See [Data Protection keys](#data-protection-keys).
-- `InitializeIdentityAsync` prepares the database at startup. See [Startup initialization](#startup-initialization).
+- `InitializeInviteOnlyAsync` prepares the database at startup. See [Startup initialization](#startup-initialization).
 
-You own the migrations. Because your context derives from `IdentityContext`, they include Identity's tables (with their default `AspNet*` names), the `InviteCodes` table, and the `DataProtectionKeys` table. Apply them before `InitializeIdentityAsync` runs. If you override `OnModelCreating`, call `base.OnModelCreating` first.
+You own the migrations. Because your context derives from `InviteOnlyContext`, they include Identity's tables (with their default `AspNet*` names), the `InviteCodes` table, and the `DataProtectionKeys` table. Apply them before `InitializeInviteOnlyAsync` runs. If you override `OnModelCreating`, call `base.OnModelCreating` first.
 
 ### Configuration
 
-The package has one option of its own, bound from the `Identity` configuration section. You can also pass a delegate as the second argument of `AddUsernameIdentity`, which runs after binding.
+The package has one option of its own, bound from the `InviteOnly` configuration section. You can also pass a delegate as the second argument of `AddInviteOnly`, which runs after binding.
 
 ```json
 {
-  "Identity": {
+  "InviteOnly": {
     "InitialAdmin": { "Username": "admin", "Password": "..." },
     "SecurityStampValidationIntervalMinutes": 1
   }
@@ -78,7 +78,7 @@ The package has one option of its own, bound from the `Identity` configuration s
 | `InitialAdmin` | none | `Username` and `Password` of the first admin. See [Startup initialization](#startup-initialization). |
 | `SecurityStampValidationIntervalMinutes` | `1` | How often a signed-in user's cookie is checked against the database. See [How changes reach existing sessions](#how-changes-reach-existing-sessions). |
 
-Configure everything else through ASP.NET Core Identity, **after** `AddUsernameIdentity`, so your settings win:
+Configure everything else through ASP.NET Core Identity, **after** `AddInviteOnly`, so your settings win:
 
 ```csharp
 builder.Services.Configure<IdentityOptions>(options =>
@@ -90,7 +90,7 @@ builder.Services.ConfigureApplicationCookie(options => options.ExpireTimeSpan = 
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(4));
 ```
 
-`AddUsernameIdentity` changes only these of Identity's defaults:
+`AddInviteOnly` changes only these of Identity's defaults:
 
 | Setting | Value | Why |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Everything else is Identity's default: lockout for five minutes after five faile
 
 All endpoints return `ProblemDetails`, or a validation problem on failure, keyed by Identity's error code, or by the JSON field name (`username`) for a missing required field. Status codes: 401 not signed in or bad credentials (a wrong password and an unknown username look identical), 403 not an admin, a wrong invite code, or a disabled account (at sign-in, only after a correct password), 404 unknown user, 409 conflicts (a taken username, [admin protection](#admin-protection), related data, two admins editing the same user at once), 429 locked out (at sign-in, only after a correct password).
 
-**Sessions** (`MapIdentitySessionEndpoints`)
+**Sessions** (`MapSessionEndpoints`)
 
 | Method and path | Auth | Behavior |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ All endpoints return `ProblemDetails`, or a validation problem on failure, keyed
 | `DELETE /sessions` | signed in | Signs out. 204. |
 | `POST /password-reset` | anonymous | `{ username, token, newPassword }`. Sets the password and clears any lockout. 400 with the same body for an unknown username and for an invalid or expired token. |
 
-**Users** (`MapIdentityUserEndpoints`)
+**Users** (`MapUserEndpoints`)
 
 | Method and path | Auth | Behavior |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ All endpoints return `ProblemDetails`, or a validation problem on failure, keyed
 | `PUT /users/me/password` | signed in | `{ currentPassword, newPassword }`. The caller stays signed in; their other sessions end. |
 | `DELETE /users/{id}` | self, or admin | See [Disable rather than delete](#disable-rather-than-delete). Signs out when deleting yourself. |
 
-**Admin** (`MapIdentityAdminEndpoints`; every endpoint requires an admin)
+**Admin** (`MapAdminEndpoints`; every endpoint requires an admin)
 
 | Method and path | Behavior |
 | --- | --- |
@@ -135,12 +135,12 @@ All endpoints return `ProblemDetails`, or a validation problem on failure, keyed
 
 ### Mapping the groups separately
 
-`MapIdentityEndpoints` maps all three groups under one parent group. To map only some, use different prefixes, or attach conventions, map each group yourself. Each method returns its `RouteGroupBuilder`:
+`MapInviteOnlyEndpoints` maps all three groups under one parent group. To map only some, use different prefixes, or attach conventions, map each group yourself. Each method returns its `RouteGroupBuilder`:
 
 ```csharp
-app.MapGroup("auth").MapIdentitySessionEndpoints().RequireRateLimiting("sign-in");
-app.MapGroup("auth").MapIdentityUserEndpoints();
-app.MapGroup("admin").MapIdentityAdminEndpoints();
+app.MapGroup("auth").MapSessionEndpoints().RequireRateLimiting("sign-in");
+app.MapGroup("auth").MapUserEndpoints();
+app.MapGroup("admin").MapAdminEndpoints();
 ```
 
 - The groups do not depend on each other. A `Location` header is built from the request path, so `POST /auth/users` returns `/auth/users/{id}`, which is served by the admin group's `GET /users/{id}`. If you map the admin group under another prefix, the `Location` points to a path that is not mapped.
@@ -148,12 +148,12 @@ app.MapGroup("admin").MapIdentityAdminEndpoints();
 
 ## Users and admins
 
-An admin is a member of the `Admin` role (`IdentityDefaults.AdminRole`). Admins can do everything the admin endpoints offer; everyone else is a regular user. Use the `Admin` policy (`IdentityDefaults.AdminPolicy`) on your own admin-only endpoints and hubs:
+An admin is a member of the `Admin` role (`InviteOnlyDefaults.AdminRole`). Admins can do everything the admin endpoints offer; everyone else is a regular user. Use the `Admin` policy (`InviteOnlyDefaults.AdminPolicy`) on your own admin-only endpoints and hubs:
 
 ```csharp
-app.MapPost("tables", ...).RequireAuthorization(IdentityDefaults.AdminPolicy);
+app.MapPost("tables", ...).RequireAuthorization(InviteOnlyDefaults.AdminPolicy);
 
-[Authorize(Policy = IdentityDefaults.AdminPolicy)]
+[Authorize(Policy = InviteOnlyDefaults.AdminPolicy)]
 public Task CloseTable(Guid tableId) { ... }
 ```
 
@@ -172,7 +172,7 @@ The app always keeps at least one enabled admin, so these return 409:
 
 ## Invite code
 
-Registration requires the current invite code. `InitializeIdentityAsync` creates a random one on first run. Admins read it with `GET /invite-code` and replace it with `POST /invite-code`, for example when it has been shared too widely. Replacing it only affects registrations from then on.
+Registration requires the current invite code. `InitializeInviteOnlyAsync` creates a random one on first run. Admins read it with `GET /invite-code` and replace it with `POST /invite-code`, for example when it has been shared too widely. Replacing it only affects registrations from then on.
 
 ## How changes reach existing sessions
 
@@ -193,7 +193,7 @@ A token stops working when it expires (`DataProtectionTokenProviderOptions.Token
 
 ## Startup initialization
 
-`InitializeIdentityAsync` runs in one transaction, inside the context's execution strategy:
+`InitializeInviteOnlyAsync` runs in one transaction, inside the context's execution strategy:
 
 1. Creates the `Admin` role if it is missing.
 2. Creates the invite code if it is missing.
@@ -220,7 +220,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 ## Data Protection keys
 
-ASP.NET Core encrypts the cookie and the reset tokens with Data Protection keys. By default the keys live in a folder on the machine, or only in memory, so in a container every redeploy signs every user out and invalidates every reset token. Store them somewhere that lasts. `IdentityContext` already has the `DataProtectionKeys` table, so the database is the easy choice:
+ASP.NET Core encrypts the cookie and the reset tokens with Data Protection keys. By default the keys live in a folder on the machine, or only in memory, so in a container every redeploy signs every user out and invalidates every reset token. Store them somewhere that lasts. `InviteOnlyContext` already has the `DataProtectionKeys` table, so the database is the easy choice:
 
 ```csharp
 builder.Services.AddDataProtection()
@@ -298,7 +298,7 @@ Package-specific code then appears only in `Program.cs` and your `DbContext`'s b
 dotnet run --project src/DannyGoodacre.InviteOnly.Example
 ```
 
-The example's `appsettings.Development.json` holds a throwaway initial admin password, read only in Development. In production, supply `Identity__InitialAdmin__Username` and `Identity__InitialAdmin__Password` through environment variables or a secret store, never a committed file.
+The example's `appsettings.Development.json` holds a throwaway initial admin password, read only in Development. In production, supply `InviteOnly__InitialAdmin__Username` and `InviteOnly__InitialAdmin__Password` through environment variables or a secret store, never a committed file.
 
 ## Building from source
 

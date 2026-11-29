@@ -17,7 +17,7 @@ public sealed class InitializationTests
         {
             var userManager = services.GetRequiredService<UserManager<User>>();
             var admin = (await userManager.FindByNameAsync(TestApp.AdminUsername))!;
-            Assert.True(await userManager.IsInRoleAsync(admin, IdentityDefaults.AdminRole));
+            Assert.True(await userManager.IsInRoleAsync(admin, InviteOnlyDefaults.AdminRole));
         });
         Assert.NotEqual(Guid.Empty, await app.GetInviteCodeAsync());
     }
@@ -28,8 +28,8 @@ public sealed class InitializationTests
         await using var app = await TestApp.StartAsync();
         var before = await SnapshotAsync(app);
 
-        await app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken);
-        await app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken);
+        await app.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken);
+        await app.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(before, await SnapshotAsync(app));
     }
@@ -45,7 +45,7 @@ public sealed class InitializationTests
             TestApp.AssertSucceeded(await userManager.ChangePasswordAsync(admin, TestApp.AdminPassword, "Changed-Password-1"));
         });
 
-        await app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken);
+        await app.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken);
 
         await app.SignInAsync(TestApp.AdminUsername, "Changed-Password-1");
         Assert.Equal(1, await CountAsync(app, context => context.Users));
@@ -58,7 +58,7 @@ public sealed class InitializationTests
 
         await using (var empty = await TestApp.StartAsync(options => options.InitialAdmin = null, databasePath: database.Path, initialize: false))
         {
-            await Assert.ThrowsAsync<InvalidOperationException>(() => empty.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => empty.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken));
         }
 
         await using (await TestApp.StartAsync(databasePath: database.Path))
@@ -75,7 +75,7 @@ public sealed class InitializationTests
         await using var app = await TestApp.StartAsync(initialize: false);
         await app.CreateUserAsync(TestApp.AdminUsername);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class InitializationTests
     {
         await using var app = await TestApp.StartAsync(options => options.InitialAdmin!.Password = "short", initialize: false);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeIdentityAsync(TestContext.Current.CancellationToken));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => app.Services.InitializeInviteOnlyAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("PasswordTooShort", exception.Message);
         Assert.Equal(0, await CountAsync(app, context => context.Roles));

@@ -16,25 +16,25 @@ public static class ServiceCollectionExtensions
     {
         /// <summary>
         /// Registers ASP.NET Core Identity with the EF Core stores on <typeparamref name="TContext"/>, cookie sign-in,
-        /// and the <see cref="IdentityDefaults.AdminPolicy"/> policy. Configure Identity itself afterward with the
+        /// and the <see cref="InviteOnlyDefaults.AdminPolicy"/> policy. Configure Identity itself afterward with the
         /// usual <c>Configure</c> for <see cref="IdentityOptions"/> and <c>ConfigureApplicationCookie</c>.
         /// </summary>
         /// <param name="configuration">
-        /// The application configuration. <see cref="IdentityProviderOptions"/> is bound from its <c>Identity</c>
+        /// The application configuration. <see cref="InviteOnlyOptions"/> is bound from its <c>Identity</c>
         /// section.
         /// </param>
-        /// <param name="configure">Configures <see cref="IdentityProviderOptions"/> after binding.</param>
+        /// <param name="configure">Configures <see cref="InviteOnlyOptions"/> after binding.</param>
         /// <returns>Identity's own builder, for further standard Identity configuration.</returns>
-        public IdentityBuilder AddUsernameIdentity<TContext>(
+        public IdentityBuilder AddInviteOnly<TContext>(
             IConfiguration? configuration = null,
-            Action<IdentityProviderOptions>? configure = null)
-            where TContext : IdentityContext
+            Action<InviteOnlyOptions>? configure = null)
+            where TContext : InviteOnlyContext
         {
-            var optionsBuilder = services.AddOptions<IdentityProviderOptions>();
+            var optionsBuilder = services.AddOptions<InviteOnlyOptions>();
 
             if (configuration is not null)
             {
-                optionsBuilder.Bind(configuration.GetSection(IdentityProviderOptions.SectionName));
+                optionsBuilder.Bind(configuration.GetSection(InviteOnlyOptions.SectionName));
             }
 
             if (configure is not null)
@@ -45,7 +45,7 @@ public static class ServiceCollectionExtensions
             optionsBuilder
                 .Validate(
                     options => options.SecurityStampValidationIntervalMinutes >= 0,
-                    $"{nameof(IdentityProviderOptions.SecurityStampValidationIntervalMinutes)} cannot be negative.")
+                    $"{nameof(InviteOnlyOptions.SecurityStampValidationIntervalMinutes)} cannot be negative.")
                 .ValidateOnStart();
 
             var identity = services.AddIdentityCore<User>()
@@ -55,7 +55,7 @@ public static class ServiceCollectionExtensions
                 .AddTokenProvider<DataProtectorTokenProvider<User>>(TokenOptions.DefaultProvider);
 
             services.AddOptions<SecurityStampValidatorOptions>()
-                .Configure<IOptions<IdentityProviderOptions>>((stamp, provider) =>
+                .Configure<IOptions<InviteOnlyOptions>>((stamp, provider) =>
                     stamp.ValidationInterval = TimeSpan.FromMinutes(provider.Value.SecurityStampValidationIntervalMinutes));
 
             services.AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -69,7 +69,7 @@ public static class ServiceCollectionExtensions
             });
 
             services.AddAuthorizationBuilder()
-                .AddPolicy(IdentityDefaults.AdminPolicy, policy => policy.RequireRole(IdentityDefaults.AdminRole));
+                .AddPolicy(InviteOnlyDefaults.AdminPolicy, policy => policy.RequireRole(InviteOnlyDefaults.AdminRole));
 
             services.TryAddSingleton(TimeProvider.System);
             services.AddScoped<IIdentityContextAccessor, IdentityContextAccessor<TContext>>();

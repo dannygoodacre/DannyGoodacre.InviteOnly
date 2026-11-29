@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DannyGoodacre.InviteOnly.Tests.Infrastructure;
 
-public sealed class TestIdentityContext(DbContextOptions<TestIdentityContext> options) : IdentityContext(options)
+public sealed class TestIdentityContext(DbContextOptions<TestIdentityContext> options) : InviteOnlyContext(options)
 {
     public DbSet<GameRecord> GameRecords => Set<GameRecord>();
 

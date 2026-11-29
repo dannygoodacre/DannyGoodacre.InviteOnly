@@ -35,7 +35,7 @@ internal static class UserExtensions
             => new(
                 user.Id,
                 user.UserName ?? "",
-                await userManager.IsInRoleAsync(user, IdentityDefaults.AdminRole),
+                await userManager.IsInRoleAsync(user, InviteOnlyDefaults.AdminRole),
                 !user.IsDisabled);
     }
 }

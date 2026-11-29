@@ -122,7 +122,7 @@ internal static class UserEndpoints
     {
         bool isSelf = principal.GetUserId() == id;
 
-        if (!isSelf && !principal.IsInRole(IdentityDefaults.AdminRole))
+        if (!isSelf && !principal.IsInRole(InviteOnlyDefaults.AdminRole))
         {
             return Problems.Forbidden("Only admins can delete other users.");
         }

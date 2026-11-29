@@ -51,10 +51,10 @@ public sealed class TestApp : IAsyncDisposable
     /// Maps the endpoints. By default, all Identity endpoints, <c>GET /signed-in</c>, and <c>GET /admin-only</c>.
     /// </param>
     /// <param name="databasePath">A SQLite file to use instead of a private in-memory database.</param>
-    /// <param name="initialize">Whether to run <c>InitializeIdentityAsync</c> before starting.</param>
+    /// <param name="initialize">Whether to run <c>InitializeInviteOnlyAsync</c> before starting.</param>
     /// <param name="services">Registers extra services after the Identity services.</param>
     public static async Task<TestApp> StartAsync(
-        Action<IdentityProviderOptions>? configure = null,
+        Action<InviteOnlyOptions>? configure = null,
         Action<WebApplication>? map = null,
         string? databasePath = null,
         bool initialize = true,
@@ -83,7 +83,7 @@ public sealed class TestApp : IAsyncDisposable
                 options.UseSqlite($"Data Source={databasePath};Pooling=False"));
         }
 
-        builder.Services.AddUsernameIdentity<TestIdentityContext>(builder.Configuration, options =>
+        builder.Services.AddInviteOnly<TestIdentityContext>(builder.Configuration, options =>
         {
             options.InitialAdmin = new InitialAdminOptions { Username = AdminUsername, Password = AdminPassword };
             configure?.Invoke(options);
@@ -100,9 +100,9 @@ public sealed class TestApp : IAsyncDisposable
 
         if (map is null)
         {
-            app.MapIdentityEndpoints();
+            app.MapInviteOnlyEndpoints();
             app.MapGet("signed-in", Results.NoContent).RequireAuthorization();
-            app.MapGet("admin-only", Results.NoContent).RequireAuthorization(IdentityDefaults.AdminPolicy);
+            app.MapGet("admin-only", Results.NoContent).RequireAuthorization(InviteOnlyDefaults.AdminPolicy);
         }
         else
         {
@@ -116,7 +116,7 @@ public sealed class TestApp : IAsyncDisposable
 
         if (initialize)
         {
-            await app.Services.InitializeIdentityAsync();
+            await app.Services.InitializeInviteOnlyAsync();
         }
 
         await app.StartAsync();
@@ -173,7 +173,7 @@ public sealed class TestApp : IAsyncDisposable
 
             if (admin)
             {
-                AssertSucceeded(await userManager.AddToRoleAsync(user, IdentityDefaults.AdminRole));
+                AssertSucceeded(await userManager.AddToRoleAsync(user, InviteOnlyDefaults.AdminRole));
             }
 
             if (disabled)

@@ -2,7 +2,7 @@ namespace DannyGoodacre.InviteOnly.Data;
 
 /// <summary>
 /// The single code that registration requires. One row, created by
-/// <see cref="ServiceProviderExtensions.InitializeIdentityAsync"/>.
+/// <see cref="ServiceProviderExtensions.InitializeInviteOnlyAsync"/>.
 /// </summary>
 internal sealed class InviteCode
 {

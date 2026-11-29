@@ -16,14 +16,14 @@ internal static class UserManagerExtensions
             => userManager.FindByIdAsync(id.ToString());
 
         public async Task<int> CountEnabledAdminsAsync()
-            => (await userManager.GetUsersInRoleAsync(IdentityDefaults.AdminRole)).Count(admin => !admin.IsDisabled);
+            => (await userManager.GetUsersInRoleAsync(InviteOnlyDefaults.AdminRole)).Count(admin => !admin.IsDisabled);
 
         /// <summary>
-        /// Whether <paramref name="user"/> is the only enabled member of <see cref="IdentityDefaults.AdminRole"/>.
+        /// Whether <paramref name="user"/> is the only enabled member of <see cref="InviteOnlyDefaults.AdminRole"/>.
         /// </summary>
         public async Task<bool> IsLastAdminAsync(User user)
             => !user.IsDisabled
-               && await userManager.IsInRoleAsync(user, IdentityDefaults.AdminRole)
+               && await userManager.IsInRoleAsync(user, InviteOnlyDefaults.AdminRole)
                && await userManager.CountEnabledAdminsAsync() <= 1;
     }
 }

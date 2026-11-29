@@ -4,12 +4,12 @@ namespace DannyGoodacre.InviteOnly;
 /// The package's own options, bound from the <c>Identity</c> configuration section. Everything else is configured
 /// through ASP.NET Core Identity's own options.
 /// </summary>
-public sealed class IdentityProviderOptions
+public sealed class InviteOnlyOptions
 {
-    public const string SectionName = "Identity";
+    public const string SectionName = "InviteOnly";
 
     /// <summary>
-    /// The account created by <see cref="ServiceProviderExtensions.InitializeIdentityAsync"/> when no user with
+    /// The account created by <see cref="ServiceProviderExtensions.InitializeInviteOnlyAsync"/> when no user with
     /// this username exists. It can be removed from configuration after the first run.
     /// </summary>
     public InitialAdminOptions? InitialAdmin { get; set; }
