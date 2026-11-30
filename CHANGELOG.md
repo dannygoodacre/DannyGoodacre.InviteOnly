@@ -35,4 +35,4 @@
 
 ## [0.1.0-alpha.1](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/releases/tag/v0.1.0-alpha.1) (2026-11-15)
 
-Initial preview release: invite-code registration, account disabling and admin management on ASP.NET Core Identity.
+Initial preview release: invite-code registration, account disabling, and admin management on ASP.NET Core Identity.
