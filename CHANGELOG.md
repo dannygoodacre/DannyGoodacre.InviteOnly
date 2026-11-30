@@ -32,3 +32,7 @@
 
 * make request and response records internal ([#8](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/issues/8)) ([24c6a6f](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/commit/24c6a6fbcfcc33803813bb0416a470de44c14daf))
 * rename the public API to match the package ([#10](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/issues/10)) ([039be99](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/commit/039be997f4b7dc2da2a541cac77cdc16c65dad27))
+
+## [0.1.0-alpha.1](https://github.com/dannygoodacre/DannyGoodacre.InviteOnly/releases/tag/v0.1.0-alpha.1) (2026-11-15)
+
+Initial preview release: invite-code registration, account disabling and admin management on ASP.NET Core Identity.
